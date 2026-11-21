@@ -2520,7 +2520,25 @@ export function RsvpAdminView() {
                           ? new Date(schedule.scheduledDate).toLocaleString()
                           : '—'}
                       </TableCell>
-                      <TableCell>{schedule.status}</TableCell>
+                      <TableCell>
+                        {schedule.status === 'sent' && schedule.errorMessage === 'No recipients sent'
+                          ? 'sent to nobody'
+                          : schedule.status}
+                        {schedule.errorMessage && (
+                          <Typography
+                            variant="caption"
+                            display="block"
+                            color="warning.main"
+                            sx={{ maxWidth: 240 }}
+                          >
+                            {schedule.errorMessage === 'No recipients sent'
+                              ? `No guest in this audience could receive it (no ${
+                                  schedule.channel === 'email' ? 'email address' : 'phone number'
+                                }, or added after the send time).`
+                              : schedule.errorMessage}
+                          </Typography>
+                        )}
+                      </TableCell>
                       <TableCell align="right">
                         {schedule.status === 'pending' ? (
                           <Button
