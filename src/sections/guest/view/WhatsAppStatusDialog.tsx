@@ -36,6 +36,7 @@ interface WhatsAppMessage {
   deliveredAt?: string;
   readAt?: string;
   errorMessage?: string;
+  acknowledgedAt?: string | null;
 }
 
 interface WhatsAppStats {
@@ -123,7 +124,9 @@ export default function WhatsAppStatusDialog({
     return messages.filter((msg) => {
       if (nameQuery && !msg.guestName?.toLowerCase().includes(nameQuery)) return false;
       if (phoneQuery && !msg.phoneNumber?.toLowerCase().includes(phoneQuery)) return false;
-      if (filterStatus && msg.status !== filterStatus) return false;
+      if (filterStatus === 'acknowledged') {
+        if (!msg.acknowledgedAt) return false;
+      } else if (filterStatus && msg.status !== filterStatus) return false;
       if (fromTs && new Date(msg.sentAt).getTime() < fromTs) return false;
       if (toTs && new Date(msg.sentAt).getTime() > toTs) return false;
       return true;
@@ -146,7 +149,7 @@ export default function WhatsAppStatusDialog({
 
   // CSV Export — matches Twilio messaging log format
   const handleExportCsv = () => {
-    const headers = ['Guest Name', 'Phone Number', 'Status', 'Template', 'Sent At', 'Delivered At', 'Read At', 'Error'];
+    const headers = ['Guest Name', 'Phone Number', 'Status', 'Template', 'Sent At', 'Delivered At', 'Read At', 'Error', 'Acknowledged At'];
     const escape = (val: any) => {
       if (val === null || val === undefined) return '';
       const str = String(val);
@@ -163,6 +166,7 @@ export default function WhatsAppStatusDialog({
       escape(msg.deliveredAt ? new Date(msg.deliveredAt).toISOString() : ''),
       escape(msg.readAt ? new Date(msg.readAt).toISOString() : ''),
       escape(msg.errorMessage || ''),
+      escape(msg.acknowledgedAt ? new Date(msg.acknowledgedAt).toISOString() : ''),
     ].join(','));
 
     const csv = [headers.join(','), ...rows].join('\n');
@@ -228,6 +232,11 @@ export default function WhatsAppStatusDialog({
             { label: 'Read', value: stats.read, bg: '#e8f5e8' },
             { label: 'Failed', value: stats.failed, bg: '#ffebee' },
             { label: 'No WhatsApp', value: stats.not_on_whatsapp, bg: '#fafafa' },
+            {
+              label: 'Acknowledged',
+              value: messages.filter((m) => m.acknowledgedAt).length,
+              bg: '#ede7f6',
+            },
           ].map((stat) => (
             <Grid item xs={6} sm={2} key={stat.label}>
               <Paper
@@ -357,6 +366,11 @@ export default function WhatsAppStatusDialog({
                         color={getStatusColor(message.status) as any}
                         size="small"
                       />
+                      {message.acknowledgedAt && (
+                        <Typography variant="caption" display="block" color="secondary.main">
+                          ✓ Acknowledged {new Date(message.acknowledgedAt).toLocaleString()}
+                        </Typography>
+                      )}
                     </TableCell>
                     <TableCell>{message.templateName}</TableCell>
                     <TableCell>{message.sentAt ? new Date(message.sentAt).toLocaleString() : '—'}</TableCell>
