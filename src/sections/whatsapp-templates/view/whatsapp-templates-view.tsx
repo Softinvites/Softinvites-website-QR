@@ -52,6 +52,7 @@ type AutoSource =
   | 'event_time'
   | 'event_venue'
   | 'guest_table_no'
+  | 'guest_others'
   | 'event_signoff'
   | 'event_iv'
   | 'header_media_path'
@@ -123,6 +124,7 @@ const AUTO_SOURCE_OPTIONS: { value: AutoSource; label: string }[] = [
   { value: 'event_date', label: 'Event Date (auto)' },
   { value: 'event_venue', label: 'Event Venue (auto)' },
   { value: 'guest_table_no', label: 'Guest Table No (auto)' },
+  { value: 'guest_others', label: 'Guest Others (auto, optional)' },
   { value: 'event_signoff', label: 'Event Signoff (auto)' },
   { value: 'event_iv', label: 'Event IV / Image URL (auto)' },
   { value: 'header_media_path', label: 'Header Media S3 Path (auto)' },

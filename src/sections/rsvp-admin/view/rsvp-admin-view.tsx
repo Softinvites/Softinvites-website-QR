@@ -33,6 +33,11 @@ import TablePagination from '@mui/material/TablePagination';
 
 import { API_BASE } from 'src/utils/apiBase';
 import {
+  RSVP_IMPORT_TEMPLATE,
+  downloadImportTemplate,
+  INVITATION_IMPORT_TEMPLATE,
+} from 'src/utils/import-templates';
+import {
   type RsvpFormSettings,
   fieldNeedsOptions as customFieldNeedsOptions,
   normalizeCustomField,
@@ -72,6 +77,7 @@ type RsvpRecord = {
   phone?: string;
   guestCount?: number;
   tag?: string;
+  others?: string | null;
   attendanceStatus?: RsvpAttendanceStatus;
   submissionDate?: string;
   source?: 'imported' | 'form_submission' | 'manual';
@@ -93,6 +99,7 @@ type EditGuestFormState = {
   attendanceStatus: RsvpAttendanceStatus;
   guestCount: string;
   tag: string;
+  others: string;
   plusOnes: Array<{ name: string; phone: string; email: string }>;
   /** True once the admin changes plus-ones; only then are they sent. */
   plusOnesTouched: boolean;
@@ -106,6 +113,7 @@ type AddGuestFormState = {
   phone: string;
   guestCount: string;
   tag: string;
+  others: string;
 };
 
 type RsvpEventStatusFilter = 'all' | 'active' | 'expired';
@@ -156,6 +164,7 @@ const defaultAddGuestFormState: AddGuestFormState = {
   phone: '',
   guestCount: '1',
   tag: '',
+  others: '',
 };
 
 const defaultEditGuestFormState: EditGuestFormState = {
@@ -165,6 +174,7 @@ const defaultEditGuestFormState: EditGuestFormState = {
   attendanceStatus: 'pending',
   guestCount: '1',
   tag: '',
+  others: '',
   plusOnes: [],
   plusOnesTouched: false,
 };
@@ -404,7 +414,8 @@ export function RsvpAdminView() {
       (guest) =>
         guest.guestName?.toLowerCase().includes(query) ||
         guest.email?.toLowerCase().includes(query) ||
-        guest.tag?.toLowerCase().includes(query)
+        guest.tag?.toLowerCase().includes(query) ||
+        guest.others?.toLowerCase().includes(query)
     );
   }, [guests, guestSearch]);
   const filteredFormSubmissions = useMemo(() => {
@@ -415,7 +426,8 @@ export function RsvpAdminView() {
       (guest) =>
         guest.guestName?.toLowerCase().includes(query) ||
         guest.email?.toLowerCase().includes(query) ||
-        guest.tag?.toLowerCase().includes(query)
+        guest.tag?.toLowerCase().includes(query) ||
+        guest.others?.toLowerCase().includes(query)
     );
   }, [formSubmissions, submissionSearch]);
   const paginatedGuests = useMemo(
@@ -968,6 +980,7 @@ export function RsvpAdminView() {
             : {
                 guestCount: parseGuestCountInput(newGuest.guestCount),
                 tag: normalizeTagValue(newGuest.tag),
+                others: newGuest.others.trim(),
               }),
         },
         {
@@ -1012,6 +1025,7 @@ export function RsvpAdminView() {
       attendanceStatus: guest.attendanceStatus || 'pending',
       guestCount: String(guest.guestCount || 1),
       tag: guest.tag || '',
+      others: guest.others || '',
       plusOnes: (guest.plusOnes || []).map((p) => ({
         name: p.name || '',
         phone: p.phone || '',
@@ -1066,6 +1080,7 @@ export function RsvpAdminView() {
                   ? 1 + editGuest.plusOnes.length
                   : parseGuestCountInput(editGuest.guestCount),
                 tag: normalizeTagValue(editGuest.tag),
+                others: editGuest.others.trim(),
                 ...(editGuest.plusOnesTouched
                   ? {
                       plusOnes: editGuest.plusOnes.map((p) => ({
@@ -1545,7 +1560,7 @@ export function RsvpAdminView() {
           </Button>
         </Stack>
         {activeTab === 0 && (
-          <Stack direction="row" spacing={1}>
+          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
             <Button
               variant="contained"
               onClick={() => setAddOpen(true)}
@@ -1561,6 +1576,17 @@ export function RsvpAdminView() {
               disabled={!eventId || eventsLoading}
             >
               Import CSV
+            </Button>
+            <Button
+              variant="outlined"
+              onClick={() =>
+                downloadImportTemplate(
+                  mode === 'invitation-only' ? INVITATION_IMPORT_TEMPLATE : RSVP_IMPORT_TEMPLATE
+                )
+              }
+              startIcon={<Iconify icon="mdi:file-download-outline" />}
+            >
+              Download Template
             </Button>
             {mode === 'invitation-only' && (
               <Button
@@ -2054,6 +2080,7 @@ export function RsvpAdminView() {
                       <TableCell>Phone</TableCell>
                       <TableCell>Guests</TableCell>
                       <TableCell>Tag</TableCell>
+                      <TableCell>Others</TableCell>
                       <TableCell>Status</TableCell>
                       <TableCell>Source</TableCell>
                       <TableCell>Submitted At</TableCell>
@@ -2097,6 +2124,7 @@ export function RsvpAdminView() {
                         <TableCell>{guest.phone || '—'}</TableCell>
                         <TableCell>{guest.guestCount || 1}</TableCell>
                         <TableCell>{guest.tag || '—'}</TableCell>
+                        <TableCell>{guest.others || '—'}</TableCell>
                         <TableCell>{guest.attendanceStatus || 'pending'}</TableCell>
                         <TableCell>{guest.source || 'imported'}</TableCell>
                         <TableCell>
@@ -2119,7 +2147,7 @@ export function RsvpAdminView() {
                   )}
                   {!loading && filteredGuests.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={mode === 'invitation-only' ? 7 : 9} align="center">
+                      <TableCell colSpan={mode === 'invitation-only' ? 7 : 10} align="center">
                         {guestSearch.trim()
                           ? `No guest matches "${guestSearch.trim()}".`
                           : mode === 'invitation-only'
@@ -2267,6 +2295,7 @@ export function RsvpAdminView() {
                         <TableCell>Phone</TableCell>
                         <TableCell>Guests</TableCell>
                         <TableCell>Tag</TableCell>
+                        <TableCell>Others</TableCell>
                         <TableCell>Status</TableCell>
                         <TableCell>Submitted At</TableCell>
                         <TableCell align="right">Actions</TableCell>
@@ -2287,6 +2316,7 @@ export function RsvpAdminView() {
                             )}
                           </TableCell>
                           <TableCell>{guest.tag || '—'}</TableCell>
+                          <TableCell>{guest.others || '—'}</TableCell>
                           <TableCell>{guest.attendanceStatus || 'pending'}</TableCell>
                           <TableCell>
                             {guest.submissionDate
@@ -2307,7 +2337,7 @@ export function RsvpAdminView() {
                       ))}
                       {!loading && filteredFormSubmissions.length === 0 && (
                         <TableRow>
-                          <TableCell colSpan={8} align="center">
+                          <TableCell colSpan={9} align="center">
                             {submissionSearch.trim()
                               ? `No form submission matches "${submissionSearch.trim()}".`
                               : 'No form submissions yet.'}
@@ -2894,6 +2924,14 @@ export function RsvpAdminView() {
                   fullWidth
                   helperText="Optional. Use tags like VIP, Family, Vendors, Table-A."
                 />
+                <TextField
+                  label="Others"
+                  value={newGuest.others}
+                  onChange={(e) => setNewGuest((prev) => ({ ...prev, others: e.target.value }))}
+                  inputProps={{ maxLength: 500 }}
+                  fullWidth
+                  helperText="Optional. Extra information, available in WhatsApp templates as Guest Others."
+                />
               </>
             )}
           </Stack>
@@ -3066,6 +3104,14 @@ export function RsvpAdminView() {
                   onChange={(e) => setEditGuest((prev) => ({ ...prev, tag: e.target.value }))}
                   fullWidth
                   helperText="Optional. Tags are used for message-builder targeting."
+                />
+                <TextField
+                  label="Others"
+                  value={editGuest.others}
+                  onChange={(e) => setEditGuest((prev) => ({ ...prev, others: e.target.value }))}
+                  inputProps={{ maxLength: 500 }}
+                  fullWidth
+                  helperText="Optional. Extra information, available in WhatsApp templates as Guest Others."
                 />
                 <TextField
                   select

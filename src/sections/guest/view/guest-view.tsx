@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import axios from 'axios';
 import { API_BASE } from 'src/utils/apiBase';
+import { GUEST_IMPORT_TEMPLATE, downloadImportTemplate } from 'src/utils/import-templates';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Table from '@mui/material/Table';
@@ -890,6 +891,24 @@ export function GuestView() {
                     onChange={handleFileChange}
                     style={{ display: 'none' }}
                   />
+                </Grid>
+
+                <Grid item xs={6} md={2.4}>
+                  <Button
+                    variant="outlined"
+                    startIcon={<Iconify icon="mdi:file-download-outline" />}
+                    onClick={() => downloadImportTemplate(GUEST_IMPORT_TEMPLATE)}
+                    sx={{
+                      fontSize: { xs: '0.75rem', sm: '0.875rem', md: '1rem' },
+                      padding: { xs: '2px 6px', sm: '6px 8px', md: '8px 10px' },
+                      letterSpacing: '0.2px',
+                      textTransform: 'none',
+                      minWidth: { xs: 'auto', sm: 'auto' },
+                      height: { xs: '52px', sm: '40px', md: '48px' },
+                    }}
+                  >
+                    Download Template
+                  </Button>
                 </Grid>
 
                 <Grid item xs={6} md={2.4}>
