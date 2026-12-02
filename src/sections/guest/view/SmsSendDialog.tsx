@@ -62,7 +62,7 @@ export default function SmsSendDialog({
         <Alert severity={count === 0 ? 'warning' : 'info'} sx={{ mb: 2 }}>
           {count === 0
             ? 'None of these guests has a phone number.'
-            : `Each guest will get an SMS with a link to their QR code. Sending to ${count} guest${
+            : `Each guest will get an SMS with the event date, venue and a link to their QR code. Sending to ${count} guest${
                 count === 1 ? '' : 's'
               }.`}
           {recipientMode === 'selected' &&
