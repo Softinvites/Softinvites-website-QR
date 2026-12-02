@@ -24,6 +24,7 @@ const EventModal: React.FC<EventModalProps> = ({ open, handleClose }) => {
   const [eventData, setEventData] = React.useState({
     name: '',
     date: '',
+    time: '',
     location: '',
     description: '',
   });
@@ -69,6 +70,7 @@ const EventModal: React.FC<EventModalProps> = ({ open, handleClose }) => {
       const formData = new FormData();
       formData.append('name', eventData.name);
       formData.append('date', eventData.date);
+      if (eventData.time.trim()) formData.append('time', eventData.time.trim());
       formData.append('location', eventData.location);
       formData.append('description', eventData.description);
       formData.append('servicePackage', eventMode);
@@ -137,6 +139,17 @@ const EventModal: React.FC<EventModalProps> = ({ open, handleClose }) => {
           onChange={handleChange}
           margin="dense"
           InputLabelProps={{ shrink: true }}
+        />
+        <TextField
+          margin="dense"
+          label="Time (optional)"
+          fullWidth
+        name="time"
+          value={eventData.time}
+          onChange={handleChange}
+          placeholder="e.g. 6:00 PM"
+          helperText="Optional. Shown in guest SMS. Leave blank if not needed."
+          inputProps={{ maxLength: 40 }}
         />
         <TextField
           fullWidth

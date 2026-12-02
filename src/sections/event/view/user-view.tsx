@@ -131,6 +131,7 @@ export function UserView() {
           id: event._id,
           name: event.name,
           date: event.date,
+          time: event.time || '',
           description: event.description,
           location: event.location,
           createdAt: new Date(event.createdAt).toLocaleDateString(),

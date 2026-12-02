@@ -300,6 +300,8 @@ export type UserProps = {
   name: string;
   status: string;
   date: string;
+  /** Optional free-text start time. */
+  time?: string | null;
   createdAt: string;
   location: string;
   avatarUrl?: string;
@@ -336,6 +338,7 @@ export function UserTableRow({ row, selected, onSelectRow }: UserTableRowProps) 
 
   const [editName, setEditName] = useState(row.name);
   const [editDate, setEditDate] = useState(row.date);
+  const [editTime, setEditTime] = useState(row.time || '');
   const [editLocation, setEditLocation] = useState(row.location);
   const [editDescription, setEditDescription] = useState(row.description);
   const [editIv, setEditIv] = useState<File | null>(null); // 👈 File object
@@ -389,6 +392,8 @@ export function UserTableRow({ row, selected, onSelectRow }: UserTableRowProps) 
       formData.append('id', row.id); // 👈 now required
       formData.append('name', editName);
       formData.append('date', editDate);
+      // Always sent from this dialog, so clearing the box removes the time.
+      formData.append('time', editTime.trim());
       formData.append('location', editLocation);
       formData.append('description', editDescription);
       formData.append('servicePackage', editEventMode);
@@ -452,6 +457,7 @@ export function UserTableRow({ row, selected, onSelectRow }: UserTableRowProps) 
     token,
     editName,
     editDate,
+    editTime,
     editLocation,
     editDescription,
     editIv,
@@ -621,6 +627,16 @@ export function UserTableRow({ row, selected, onSelectRow }: UserTableRowProps) 
             fullWidth
             value={editDate}
             onChange={(e) => setEditDate(e.target.value)}
+          />
+          <TextField
+            margin="dense"
+            label="Time (optional)"
+            fullWidth
+            value={editTime}
+            onChange={(e) => setEditTime(e.target.value)}
+            placeholder="e.g. 6:00 PM"
+            helperText="Optional. Shown in guest SMS. Leave blank if not needed."
+            inputProps={{ maxLength: 40 }}
           />
           <TextField
             margin="dense"
