@@ -33,6 +33,7 @@ import BatchDownloadModal from './BatchDownloadModal';
 import DeleteConfirmModal from './DeleteConfirmModal';
 import BatchDeleteModal from './BatchDeleteModal';
 import EmailStatusDialog from './EmailStatusDialog';
+import DeliveryReportDialog from './DeliveryReportDialog';
 import WhatsAppStatusDialog from './WhatsAppStatusDialog';
 import WhatsAppSendDialog from './WhatsAppSendDialog';
 import EmailSendDialog from './EmailSendDialog';
@@ -144,6 +145,7 @@ export function GuestView() {
   const [whatsappStatusOpen, setWhatsappStatusOpen] = useState(false);
   const [whatsappSendOpen, setWhatsappSendOpen] = useState(false);
   const [emailStatusOpen, setEmailStatusOpen] = useState(false);
+  const [deliveryReportOpen, setDeliveryReportOpen] = useState(false);
   const [emailSendOpen, setEmailSendOpen] = useState(false);
   const [smsSendOpen, setSmsSendOpen] = useState(false);
   const [whatsappTemplateSamples, setWhatsappTemplateSamples] = useState<WhatsAppTemplateSample[]>(
@@ -1100,6 +1102,27 @@ export function GuestView() {
 
                 <Grid item xs={6} md={2.4}>
                   <Button
+                    variant="outlined"
+                    color="secondary"
+                    startIcon={<Iconify icon="mdi:chart-box-outline" />}
+                    onClick={() => setDeliveryReportOpen(true)}
+                    disabled={!eventId}
+                    sx={{
+                      fontSize: { xs: '0.75rem', sm: '0.875rem', md: '1rem' },
+                      padding: { xs: '2px 6px', sm: '6px 8px', md: '8px 10px' },
+                      letterSpacing: '0.2px',
+                      textTransform: 'none',
+                      minWidth: { xs: 'auto', sm: 'auto' },
+                      height: { xs: '52px', sm: '40px', md: '48px' },
+                      width: '100%',
+                    }}
+                  >
+                    Delivery Report
+                  </Button>
+                </Grid>
+
+                <Grid item xs={6} md={2.4}>
+                  <Button
                     variant="contained"
                     startIcon={<Iconify icon="logos:whatsapp-icon" />}
                     onClick={handleSendBulkWhatsApp}
@@ -1468,6 +1491,14 @@ export function GuestView() {
           open={emailStatusOpen}
           onClose={() => setEmailStatusOpen(false)}
           eventId={eventId}
+        />
+      )}
+      {eventId && (
+        <DeliveryReportDialog
+          open={deliveryReportOpen}
+          onClose={() => setDeliveryReportOpen(false)}
+          eventId={eventId}
+          eventName={eventName}
         />
       )}
 

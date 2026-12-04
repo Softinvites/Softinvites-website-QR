@@ -317,6 +317,8 @@ export type UserProps = {
   emailSenderMode?: 'softinvites' | 'event' | 'custom';
   emailSenderName?: string;
   smsFallbackEnabled?: boolean;
+  /** SMS backup is on unless this is true. */
+  smsFallbackDisabled?: boolean;
 };
 
 type UserTableRowProps = {
@@ -355,7 +357,7 @@ export function UserTableRow({ row, selected, onSelectRow }: UserTableRowProps) 
     'softinvites' | 'event' | 'custom'
   >(row.emailSenderMode || 'softinvites');
   const [editEmailSenderName, setEditEmailSenderName] = useState(row.emailSenderName || '');
-  const [editSmsFallback, setEditSmsFallback] = useState(row.smsFallbackEnabled === true);
+  const [editSmsFallback, setEditSmsFallback] = useState(row.smsFallbackDisabled !== true);
 
   useEffect(() => {
     const storedIds = JSON.parse(localStorage.getItem('allRowIds') || '[]');
@@ -399,7 +401,7 @@ export function UserTableRow({ row, selected, onSelectRow }: UserTableRowProps) 
       formData.append('servicePackage', editEventMode);
       formData.append('emailSenderMode', editEmailSenderMode);
       formData.append('emailSenderName', editEmailSenderName.trim());
-      formData.append('smsFallbackEnabled', String(editSmsFallback));
+      formData.append('smsFallbackDisabled', String(!editSmsFallback));
 
       const channelConfig = {
         email: { enabled: true, required: true, trackingEnabled: true },
@@ -734,8 +736,9 @@ export function UserTableRow({ row, selected, onSelectRow }: UserTableRowProps) 
               <Box>
                 <Typography variant="body2">SMS backup when WhatsApp fails</Typography>
                 <Typography variant="caption" color="text.secondary">
-                  If a guest&apos;s WhatsApp message is not delivered, send them one SMS with their
-                  link. SMS is charged per message.
+                  On by default. If a guest&apos;s WhatsApp message is not delivered, they get one
+                  SMS with their link. SMS is charged per message (about $0.39 per part to Nigeria
+                  via Twilio).
                 </Typography>
               </Box>
             }

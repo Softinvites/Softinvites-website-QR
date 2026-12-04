@@ -146,6 +146,7 @@ export function UserView() {
           emailSenderMode: event.emailSenderMode,
           emailSenderName: event.emailSenderName,
           smsFallbackEnabled: event.smsFallbackEnabled === true,
+          smsFallbackDisabled: event.smsFallbackDisabled === true,
         }));
 
         // console.log('Formatted Data:', formattedData);

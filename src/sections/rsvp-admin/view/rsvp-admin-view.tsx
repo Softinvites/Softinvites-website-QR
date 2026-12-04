@@ -56,6 +56,7 @@ import { AnalyticsWidgetSummary } from 'src/sections/overview/analytics-widget-s
 import { AnalyticsCurrentVisits } from 'src/sections/overview/analytics-current-visits';
 import { AnalyticsConversionRates } from 'src/sections/overview/analytics-conversion-rates';
 import WhatsAppRepliesModal from 'src/sections/event/view/WhatsAppRepliesModal';
+import DeliveryReportDialog from 'src/sections/guest/view/DeliveryReportDialog';
 import {
   MessageSequenceBuilder,
   getMessageAudienceLabel,
@@ -370,6 +371,7 @@ export function RsvpAdminView() {
   >([]);
   const [whatsappTemplateSamples, setWhatsappTemplateSamples] = useState<any[]>([]);
   const [whatsappRepliesOpen, setWhatsappRepliesOpen] = useState(false);
+  const [deliveryReportOpen, setDeliveryReportOpen] = useState(false);
   const [sequenceSaving, setSequenceSaving] = useState(false);
   const [analyticsStart, setAnalyticsStart] = useState('');
   const [analyticsEnd, setAnalyticsEnd] = useState('');
@@ -1614,6 +1616,14 @@ export function RsvpAdminView() {
               sx={{ borderColor: '#25D366', color: '#25D366', '&:hover': { borderColor: '#128C7E', color: '#128C7E' } }}
             >
               WhatsApp Replies
+            </Button>
+            <Button
+              variant="outlined"
+              onClick={() => setDeliveryReportOpen(true)}
+              startIcon={<Iconify icon="mdi:chart-box-outline" />}
+              disabled={!eventId || eventsLoading}
+            >
+              Delivery Report
             </Button>
           </Stack>
         )}
@@ -3178,6 +3188,14 @@ export function RsvpAdminView() {
         <WhatsAppRepliesModal
           open={whatsappRepliesOpen}
           onClose={() => setWhatsappRepliesOpen(false)}
+          eventId={eventId}
+          eventName={event?.name || selectedEventOption?.name || ''}
+        />
+      )}
+      {eventId && (
+        <DeliveryReportDialog
+          open={deliveryReportOpen}
+          onClose={() => setDeliveryReportOpen(false)}
           eventId={eventId}
           eventName={event?.name || selectedEventOption?.name || ''}
         />
